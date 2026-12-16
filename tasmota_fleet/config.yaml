@@ -1,0 +1,63 @@
+# https://developers.home-assistant.io/docs/apps/configuration
+name: Tasmota Fleet
+version: "0.1.0"
+slug: tasmota_fleet
+description: Find, back up, update and batch-configure your Tasmota devices
+url: https://github.com/open-is-all/tasmota-fleet
+arch:
+  - aarch64
+  - amd64
+init: false
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:lightning-bolt-circle
+panel_title: Tasmota
+homeassistant_api: true
+services:
+  - mqtt:want
+map:
+  - share:rw
+options:
+  web_password: ""
+  enforce_password: false
+  scan_networks: []
+  poll_interval_min: 5
+  backup_enabled: true
+  backup_dir: /share/tasmota-fleet/backups
+  backup_time: "03:15"
+  backup_keep: 12
+  ota_auto: false
+  ota_min_age_h: 48
+  ota_days:
+    - sat
+  ota_window_start: "05:00"
+  ota_window_end: "07:00"
+  ota_stop_entity: ""
+  ha_entities: true
+  notify_offline_h: 0
+  log_level: info
+schema:
+  web_password: password?
+  enforce_password: bool
+  scan_networks:
+    - str?
+  poll_interval_min: int(1,60)
+  backup_enabled: bool
+  backup_dir: str
+  backup_time: match(^([01]\d|2[0-3]):[0-5]\d$)
+  backup_keep: int(1,100)
+  ota_auto: bool
+  ota_min_age_h: int(0,720)
+  ota_days:
+    - list(mon|tue|wed|thu|fri|sat|sun)
+  ota_window_start: match(^([01]\d|2[0-3]):[0-5]\d$)
+  ota_window_end: match(^([01]\d|2[0-3]):[0-5]\d$)
+  ota_stop_entity: str?
+  ha_entities: bool
+  discovery_prefix: str?
+  notify_offline_h: int(0,720)
+  mqtt_host: str?
+  mqtt_port: port?
+  mqtt_user: str?
+  mqtt_password: password?
+  log_level: list(debug|info|warning|error)

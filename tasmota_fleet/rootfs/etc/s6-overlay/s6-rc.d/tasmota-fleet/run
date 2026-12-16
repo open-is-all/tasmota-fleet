@@ -1,0 +1,5 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+bashio::log.info "Starting Tasmota Fleet"
+cd /opt/app || exit 1
+exec /opt/venv/bin/python3 -m tasmota_fleet

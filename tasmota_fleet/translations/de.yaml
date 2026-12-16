@@ -1,0 +1,63 @@
+configuration:
+  web_password:
+    name: Web-Passwort
+    description: Passwort der Tasmota-Weboberfläche (Benutzer ist immer „admin“). Wird für geschützte Geräte genutzt und mit „Durchsetzen“ auf Geräten ohne Passwort gesetzt. Max. 32 Zeichen, kein „;“.
+  enforce_password:
+    name: Web-Passwort durchsetzen
+    description: Setzt das Web-Passwort auf jedem Gerät, das keins hat (bei jeder Abfrage und nach jedem Update).
+  scan_networks:
+    name: Zu scannende Netze
+    description: Netze in CIDR-Schreibweise, z. B. 192.168.1.0/24. Scan beim ersten Start und auf Knopfdruck. Bei MQTT-Discovery nicht nötig.
+  poll_interval_min:
+    name: Abfrageintervall (Minuten)
+    description: Wie oft jedes Gerät nach seinem Status gefragt wird.
+  backup_enabled:
+    name: Nächtliche Sicherung
+    description: Lädt einmal am Tag die Konfiguration jedes erreichbaren Geräts herunter.
+  backup_dir:
+    name: Sicherungsordner
+    description: Ordner für die .dmp-Dateien, je Gerät ein Unterordner. /share/... oder ein unter /share eingebundener Netzwerkspeicher (Einstellungen → System → Speicher).
+  backup_time:
+    name: Sicherungszeit
+    description: Uhrzeit der täglichen Sicherung (HH:MM).
+  backup_keep:
+    name: Anzahl Sicherungen
+    description: So viele Sicherungen bleiben pro Gerät erhalten.
+  ota_auto:
+    name: Automatische Updates
+    description: Neue Tasmota-Releases im Update-Fenster automatisch installieren.
+  ota_min_age_h:
+    name: Mindestalter Release (Stunden)
+    description: Ein Release wird erst installiert, wenn es so lange veröffentlicht ist.
+  ota_days:
+    name: Update-Tage
+    description: Wochentage, an denen automatische Updates laufen dürfen.
+  ota_window_start:
+    name: Update-Fenster Beginn
+    description: Frühester Zeitpunkt für automatische Updates (HH:MM).
+  ota_window_end:
+    name: Update-Fenster Ende
+    description: Spätester Zeitpunkt für automatische Updates (HH:MM).
+  ota_stop_entity:
+    name: Stopp-Schalter
+    description: Optionale Entität, z. B. ein input_boolean. Updates laufen nur, solange sie „off“ ist.
+  ha_entities:
+    name: Home-Assistant-Entitäten
+    description: Update-, Erreichbarkeits- und Sicherungs-Entitäten per MQTT-Discovery anlegen.
+  discovery_prefix:
+    name: MQTT-Discovery-Präfix
+    description: Leer lassen für „homeassistant“.
+  notify_offline_h:
+    name: Offline-Meldung (Stunden)
+    description: Benachrichtigung, wenn ein Gerät (nicht Winterpause/Nie updaten) so lange offline ist. 0 = aus.
+  mqtt_host:
+    name: MQTT-Host
+    description: Nur nötig, wenn der Broker nicht die Mosquitto-App ist.
+  mqtt_port:
+    name: MQTT-Port
+  mqtt_user:
+    name: MQTT-Benutzer
+  mqtt_password:
+    name: MQTT-Passwort
+  log_level:
+    name: Log-Level

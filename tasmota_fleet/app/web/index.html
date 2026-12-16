@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasmota Fleet</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header>
+  <h1>Tasmota Fleet</h1>
+  <div id="status" class="status"></div>
+  <div class="actions">
+    <button id="btn-scan" data-t="scan"></button>
+    <button id="btn-add" data-t="add"></button>
+    <button id="btn-backup-all" data-t="backup_all"></button>
+    <button id="btn-update-run" data-t="update_run"></button>
+  </div>
+</header>
+<nav>
+  <button class="tab active" data-tab="devices" data-t="devices"></button>
+  <button class="tab" data-tab="pending"><span data-t="pending"></span> <span id="pending-count" class="badge"></span></button>
+  <button class="tab" data-tab="log" data-t="log"></button>
+  <button class="tab" data-tab="settings" data-t="settings"></button>
+</nav>
+<main>
+  <section id="tab-devices">
+    <div class="toolbar">
+      <input id="filter" type="search">
+      <select id="filter-flag"></select>
+      <span class="spacer"></span>
+      <span id="sel-info"></span>
+      <button id="btn-edit" class="primary" disabled data-t="edit_selected"></button>
+    </div>
+    <div class="table-wrap"><table id="devices"><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section id="tab-pending" hidden>
+    <div class="toolbar">
+      <span class="hint" data-t="pending_hint"></span>
+      <span class="spacer"></span>
+      <button id="btn-clear-ok" data-t="clear_done"></button>
+      <button id="btn-clear-all" data-t="clear_all"></button>
+      <button id="btn-run" class="primary" data-t="run_batch"></button>
+    </div>
+    <div class="table-wrap"><table id="pending"><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section id="tab-log" hidden><ul id="log" class="log"></ul></section>
+  <section id="tab-settings" hidden><div id="settings"></div></section>
+</main>
+
+<dialog id="dlg-batch">
+  <form method="dialog">
+    <h2><span data-t="edit_selected"></span> <span id="batch-count"></span></h2>
+    <nav class="subtabs">
+      <button type="button" class="subtab active" data-sub="b-settings" data-t="settings"></button>
+      <button type="button" class="subtab" data-sub="b-commands" data-t="commands"></button>
+      <button type="button" class="subtab" data-sub="b-rules" data-t="rules"></button>
+      <button type="button" class="subtab" data-sub="b-timers" data-t="timers"></button>
+    </nav>
+    <div id="b-settings" class="sub">
+      <p class="hint" data-t="settings_hint"></p>
+      <div id="preset-fields" class="grid"></div>
+      <button type="button" id="btn-suggest" data-t="suggest_ha"></button>
+    </div>
+    <div id="b-commands" class="sub" hidden>
+      <p class="hint" data-t="commands_hint"></p>
+      <textarea id="free-commands" rows="8" placeholder="FriendlyName1 {{name}}&#10;TelePeriod 60"></textarea>
+    </div>
+    <div id="b-rules" class="sub" hidden>
+      <p class="hint" data-t="rules_hint"></p>
+      <div id="rule-fields"></div>
+    </div>
+    <div id="b-timers" class="sub" hidden>
+      <p class="hint" data-t="timers_hint"></p>
+      <textarea id="timer-commands" rows="6" placeholder='Timers 1&#10;Timer1 {"Enable":1,"Time":"06:30","Window":0,"Days":"1111111","Repeat":1,"Output":1,"Action":1}'></textarea>
+    </div>
+    <footer>
+      <button value="cancel" data-t="cancel"></button>
+      <button id="btn-stage" value="stage" class="primary" data-t="stage"></button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="dlg-device"><div id="device-body"></div>
+  <footer><form method="dialog"><button data-t="close"></button></form></footer>
+</dialog>
+
+<dialog id="dlg-add">
+  <form method="dialog">
+    <h2 data-t="add"></h2>
+    <label><span data-t="add_ip"></span><input id="add-ip" placeholder="172.16.5.10"></label>
+    <label><span data-t="scan_net"></span><input id="scan-net" placeholder="172.16.5.0/24"></label>
+    <footer>
+      <button value="cancel" data-t="cancel"></button>
+      <button value="scan" data-t="scan"></button>
+      <button value="add" class="primary" data-t="add"></button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="static/i18n.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

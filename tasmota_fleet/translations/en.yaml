@@ -1,0 +1,63 @@
+configuration:
+  web_password:
+    name: Web password
+    description: Password for the Tasmota web UI (user is always "admin"). Used to talk to protected devices and, with "Enforce", set on devices that have none. Max 32 characters, no ";".
+  enforce_password:
+    name: Enforce web password
+    description: Set the web password on every device that has none (checked at each poll and after every update).
+  scan_networks:
+    name: Networks to scan
+    description: Networks in CIDR notation, e.g. 192.168.1.0/24. Scanned at first start and on demand. Not needed when your devices use MQTT discovery.
+  poll_interval_min:
+    name: Poll interval (minutes)
+    description: How often every device is asked for its status.
+  backup_enabled:
+    name: Nightly backup
+    description: Download every online device's configuration once a day.
+  backup_dir:
+    name: Backup folder
+    description: Folder for the .dmp files, one sub folder per device. Use /share/... or a network storage mounted under /share (Settings → System → Storage).
+  backup_time:
+    name: Backup time
+    description: Time of the daily backup (HH:MM).
+  backup_keep:
+    name: Backups to keep
+    description: Number of backups kept per device.
+  ota_auto:
+    name: Automatic updates
+    description: Install new Tasmota releases automatically within the update window.
+  ota_min_age_h:
+    name: Minimum release age (hours)
+    description: A release is installed only after it has been public this long.
+  ota_days:
+    name: Update days
+    description: Weekdays on which automatic updates may run.
+  ota_window_start:
+    name: Update window start
+    description: Earliest time for automatic updates (HH:MM).
+  ota_window_end:
+    name: Update window end
+    description: Latest time for automatic updates (HH:MM).
+  ota_stop_entity:
+    name: Stop switch entity
+    description: Optional entity, e.g. an input_boolean. Updates only run while it is "off".
+  ha_entities:
+    name: Home Assistant entities
+    description: Create update, reachability and backup entities via MQTT discovery.
+  discovery_prefix:
+    name: MQTT discovery prefix
+    description: Leave empty for "homeassistant".
+  notify_offline_h:
+    name: Offline notification (hours)
+    description: Create a notification when a device (not in winter/skip mode) is offline this long. 0 = off.
+  mqtt_host:
+    name: MQTT host
+    description: Only needed when the broker is not the Mosquitto app.
+  mqtt_port:
+    name: MQTT port
+  mqtt_user:
+    name: MQTT user
+  mqtt_password:
+    name: MQTT password
+  log_level:
+    name: Log level
