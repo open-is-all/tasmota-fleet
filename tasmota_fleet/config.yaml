@@ -9,7 +9,6 @@ arch:
   - amd64
 init: false
 ingress: true
-ingress_port: 8099
 panel_icon: mdi:lightning-bolt-circle
 panel_title: Tasmota
 homeassistant_api: true
