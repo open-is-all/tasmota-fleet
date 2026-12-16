@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Tasmota Fleet" width="500"></p>
+
 # Tasmota Fleet for Home Assistant
 
 A Home Assistant app (add-on) that looks after all Tasmota devices on your network: discovery, overview, switching, live readings, checked batch configuration, rules and timers, nightly configuration backups, rule-based firmware updates with Home Assistant update entities, and a web password on every device.
