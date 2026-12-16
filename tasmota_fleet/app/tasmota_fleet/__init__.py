@@ -1,3 +1,3 @@
 """Tasmota Fleet - manage, back up and update Tasmota devices from Home Assistant."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

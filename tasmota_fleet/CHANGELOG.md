@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- New icon and logo for the app store and the sidebar UI
+
 ## 0.1.0
 
 First version.
