@@ -47,3 +47,27 @@ def test_suggestions():
                         "unit_system": {"temperature": "°C"}})
     cmds = {c["command"]: c["value"] for c in s["commands"]}
     assert cmds["Timezone"] == "99" and cmds["TimeDst"] == "0,0,3,1,2,120" and cmds["SetOption8"] == "0"
+
+
+async def test_settings_roundtrip(env, monkeypatch, tmp_path):
+    f, *_ = env
+    monkeypatch.setenv("TF_DEV", "1")
+    share = tmp_path / "share"
+    (share / "nas").mkdir(parents=True)
+    monkeypatch.setenv("TF_FOLDER_ROOTS", str(share))
+    async with TestClient(TestServer(create_app(f))) as c:
+        r = await c.put("/api/settings", json={"backup_dir": "/etc/x"})
+        assert r.status == 400
+        r = await c.put("/api/settings", json={"backup_dir": "/share/nas/tasmota", "backup_keep": 5,
+                                               "ota_days": ["sat", "sun"], "web_password": "",
+                                               "scan_networks": ["172.16.5.0/24"]})
+        assert r.status == 200
+        assert f.o.backup_dir == "/share/nas/tasmota" and f.o.backup_keep == 5
+        assert f.o.web_password == "geheim123"  # empty field keeps the password
+        s = await (await c.get("/api/settings")).json()
+        assert s["password_set"] and "web_password" not in s and s["ota_days"] == ["sat", "sun"]
+        assert (f.store.dir / "settings.json").exists()
+        r = await c.get("/api/folders", params={"path": str(share)})
+        assert (await r.json())["folders"] == [str(share / "nas")]
+        r = await c.get("/api/folders", params={"path": "/etc"})
+        assert r.status == 400

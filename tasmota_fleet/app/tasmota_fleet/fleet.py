@@ -86,6 +86,7 @@ class Fleet:
             self.changed(dev)
             return False
         self.apply_status(dev, st)
+        self.store.rekey(dev)
         self._mark_online(dev, True)
         if dev["auth"] in ("unknown", "wrong"):
             dev["auth"] = "ok" if self.password_for(dev) else "open"
@@ -175,13 +176,17 @@ class Fleet:
         found = 0
         try:
             hosts: list[str] = []
-            for net in networks or self.o.scan_networks:
+            networks = networks or self.o.scan_networks or self.known_networks()
+            for net in networks:
                 try:
                     hosts += [str(h) for h in ipaddress.ip_network(net, strict=False).hosts()]
                 except ValueError:
                     self.log("warn", f"scan: invalid network {net!r}")
             hosts = hosts[:MAX_SCAN_HOSTS]
-            self.log("info", f"scan started: {len(hosts)} addresses")
+            if not hosts:
+                self.log("warn", "scan: no network set and no known devices - add a network in the settings")
+                return 0
+            self.log("info", f"scan started: {', '.join(networks)} ({len(hosts)} addresses)")
             sem = asyncio.Semaphore(48)
             quick = TasmotaClient(self.http, timeout=2.5)
 
@@ -220,6 +225,16 @@ class Fleet:
         finally:
             self.scan_running = False
         return found
+
+    def known_networks(self) -> list[str]:
+        """The /24 networks of all known devices (used when no scan network is set)."""
+        nets = set()
+        for d in self.store.devices.values():
+            try:
+                nets.add(str(ipaddress.ip_network(f"{d['ip'].split(':')[0]}/24", strict=False)))
+            except ValueError:
+                continue
+        return sorted(nets)
 
     # --- password ----------------------------------------------------------------
     async def ensure_password(self, dev: dict) -> None:

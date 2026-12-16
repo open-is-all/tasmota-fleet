@@ -4,56 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tasmota Fleet</title>
-<link rel="stylesheet" href="static/style.css">
 <link rel="icon" href="static/icon.svg">
+<link rel="stylesheet" href="static/style.css">
 </head>
 <body>
-<header>
-  <h1><img src="static/icon.svg" alt="" width="28" height="28" style="vertical-align:middle;margin-right:8px">Tasmota Fleet</h1>
-  <div id="status" class="status"></div>
+<header class="top">
+  <div class="brand"><img src="static/icon.svg" alt=""><div><h1>Tasmota Fleet</h1><div id="status" class="status"></div></div></div>
   <div class="actions">
-    <button id="btn-scan" data-t="scan"></button>
-    <button id="btn-add" data-t="add"></button>
-    <button id="btn-backup-all" data-t="backup_all"></button>
-    <button id="btn-update-run" data-t="update_run"></button>
+    <button id="btn-scan" class="ghost"><i data-icon="radar"></i><span data-t="scan"></span></button>
+    <button id="btn-add" class="ghost"><i data-icon="plus"></i><span data-t="add"></span></button>
+    <button id="btn-backup-all" class="ghost"><i data-icon="save"></i><span data-t="backup_all"></span></button>
+    <button id="btn-update-run" class="ghost"><i data-icon="update"></i><span data-t="update_run"></span></button>
+    <a class="btn ghost" href="https://tasmota.github.io/install/" target="_blank" rel="noopener"><i data-icon="chip"></i><span data-t="web_installer"></span></a>
   </div>
 </header>
-<nav>
-  <button class="tab active" data-tab="devices" data-t="devices"></button>
-  <button class="tab" data-tab="pending"><span data-t="pending"></span> <span id="pending-count" class="badge"></span></button>
-  <button class="tab" data-tab="log" data-t="log"></button>
-  <button class="tab" data-tab="settings" data-t="settings"></button>
+
+<section id="tiles" class="tiles"></section>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="devices"><i data-icon="grid"></i><span data-t="devices"></span></button>
+  <button class="tab" data-tab="pending"><i data-icon="list"></i><span data-t="pending"></span><span id="pending-count" class="badge acc"></span></button>
+  <button class="tab" data-tab="log"><i data-icon="log"></i><span data-t="log"></span></button>
+  <button class="tab" data-tab="settings"><i data-icon="gear"></i><span data-t="settings"></span></button>
 </nav>
+
 <main>
   <section id="tab-devices">
     <div class="toolbar">
-      <input id="filter" type="search">
-      <select id="filter-flag"></select>
+      <div class="search"><i data-icon="search"></i><input id="filter" type="search"></div>
+      <div id="chips" class="chips"></div>
       <span class="spacer"></span>
-      <span id="sel-info"></span>
-      <button id="btn-edit" class="primary" disabled data-t="edit_selected"></button>
+      <div class="seg"><button id="view-cards" class="active" title="Cards"><i data-icon="grid"></i></button><button id="view-table" title="Table"><i data-icon="list"></i></button></div>
     </div>
-    <div class="table-wrap"><table id="devices"><thead></thead><tbody></tbody></table></div>
+    <div id="selbar" class="selbar" hidden>
+      <span id="sel-info"></span>
+      <button id="btn-sel-none" class="ghost small" data-t="select_none"></button>
+      <span class="spacer"></span>
+      <button id="btn-edit" class="primary"><i data-icon="edit"></i><span data-t="edit_selected"></span></button>
+    </div>
+    <div id="cards" class="cards"></div>
+    <div id="table-wrap" class="table-wrap" hidden><table id="devices"><thead></thead><tbody></tbody></table></div>
+    <p id="empty" class="empty" hidden></p>
   </section>
+
   <section id="tab-pending" hidden>
     <div class="toolbar">
       <span class="hint" data-t="pending_hint"></span>
       <span class="spacer"></span>
-      <button id="btn-clear-ok" data-t="clear_done"></button>
-      <button id="btn-clear-all" data-t="clear_all"></button>
-      <button id="btn-run" class="primary" data-t="run_batch"></button>
+      <button id="btn-clear-ok" class="ghost" data-t="clear_done"></button>
+      <button id="btn-clear-all" class="ghost" data-t="clear_all"></button>
+      <button id="btn-run" class="primary"><i data-icon="play"></i><span data-t="run_batch"></span></button>
     </div>
     <div class="table-wrap"><table id="pending"><thead></thead><tbody></tbody></table></div>
   </section>
+
   <section id="tab-log" hidden><ul id="log" class="log"></ul></section>
-  <section id="tab-settings" hidden><div id="settings"></div></section>
+
+  <section id="tab-settings" hidden>
+    <form id="settings-form" class="settings"></form>
+  </section>
 </main>
 
 <dialog id="dlg-batch">
   <form method="dialog">
-    <h2><span data-t="edit_selected"></span> <span id="batch-count"></span></h2>
+    <h2><span data-t="edit_selected"></span> <span id="batch-count" class="badge acc"></span></h2>
     <nav class="subtabs">
-      <button type="button" class="subtab active" data-sub="b-settings" data-t="settings"></button>
+      <button type="button" class="subtab active" data-sub="b-settings" data-t="presets"></button>
       <button type="button" class="subtab" data-sub="b-commands" data-t="commands"></button>
       <button type="button" class="subtab" data-sub="b-rules" data-t="rules"></button>
       <button type="button" class="subtab" data-sub="b-timers" data-t="timers"></button>
@@ -61,7 +77,7 @@
     <div id="b-settings" class="sub">
       <p class="hint" data-t="settings_hint"></p>
       <div id="preset-fields" class="grid"></div>
-      <button type="button" id="btn-suggest" data-t="suggest_ha"></button>
+      <button type="button" id="btn-suggest" class="ghost"><i data-icon="home"></i><span data-t="suggest_ha"></span></button>
     </div>
     <div id="b-commands" class="sub" hidden>
       <p class="hint" data-t="commands_hint"></p>
@@ -76,31 +92,43 @@
       <textarea id="timer-commands" rows="6" placeholder='Timers 1&#10;Timer1 {"Enable":1,"Time":"06:30","Window":0,"Days":"1111111","Repeat":1,"Output":1,"Action":1}'></textarea>
     </div>
     <footer>
-      <button value="cancel" data-t="cancel"></button>
+      <button value="cancel" class="ghost" data-t="cancel"></button>
       <button id="btn-stage" value="stage" class="primary" data-t="stage"></button>
     </footer>
   </form>
 </dialog>
 
-<dialog id="dlg-device"><div id="device-body"></div>
-  <footer><form method="dialog"><button data-t="close"></button></form></footer>
+<dialog id="dlg-device" class="wide"><div id="device-body"></div>
+  <footer><form method="dialog"><button class="ghost" data-t="close"></button></form></footer>
 </dialog>
 
 <dialog id="dlg-add">
   <form method="dialog">
     <h2 data-t="add"></h2>
-    <label><span data-t="add_ip"></span><input id="add-ip" placeholder="172.16.5.10"></label>
-    <label><span data-t="scan_net"></span><input id="scan-net" placeholder="172.16.5.0/24"></label>
+    <label><span data-t="add_ip"></span><input id="add-ip" placeholder="192.168.1.50"></label>
+    <label><span data-t="scan_net"></span><input id="scan-net" placeholder="192.168.1.0/24"></label>
     <footer>
-      <button value="cancel" data-t="cancel"></button>
-      <button value="scan" data-t="scan"></button>
+      <button value="cancel" class="ghost" data-t="cancel"></button>
+      <button value="scan" class="ghost" data-t="scan"></button>
       <button value="add" class="primary" data-t="add"></button>
     </footer>
   </form>
 </dialog>
 
+<dialog id="dlg-folder">
+  <h2 data-t="pick_folder"></h2>
+  <div id="folder-path" class="mut"></div>
+  <ul id="folder-list" class="folders"></ul>
+  <label><span data-t="subfolder"></span><input id="folder-sub" value="tasmota-fleet"></label>
+  <footer>
+    <button id="folder-cancel" class="ghost" data-t="cancel"></button>
+    <button id="folder-ok" class="primary" data-t="use_folder"></button>
+  </footer>
+</dialog>
+
 <div id="toast" class="toast" hidden></div>
 <script src="static/i18n.js"></script>
+<script src="static/icons.js"></script>
 <script src="static/app.js"></script>
 </body>
 </html>

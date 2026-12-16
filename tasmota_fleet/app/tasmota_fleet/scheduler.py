@@ -32,7 +32,8 @@ async def run(fleet: Fleet) -> None:
             await fleet.refresh_release()
             if o.backup_enabled:
                 hh, mm = parse_hhmm(o.backup_time)
-                if (now.hour, now.minute) >= (hh, mm) and marks.get("backup_day") != today:
+                due = (now.hour, now.minute) >= (hh, mm) and marks.get("backup_day") != today
+                if due and any(d["online"] for d in fleet.store.devices.values()):
                     marks["backup_day"] = today
                     await fleet.backup_all()
             if o.ota_auto and marks.get("ota_day") != today:

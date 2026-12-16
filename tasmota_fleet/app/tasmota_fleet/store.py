@@ -92,13 +92,9 @@ class Store:
         if dev is None:
             dev = new_device(m or ip.replace(".", "-"), ip)
             self.devices[dev["id"]] = dev
-        elif m and dev["id"] != m and not dev["mac"]:
-            # first time we learn the MAC of a device found by IP: re-key it
-            self.devices.pop(dev["id"])
-            dev["id"] = m
-            self.devices[m] = dev
         if m:
             dev["mac"] = m
+            self.rekey(dev)
         if ip:
             # another known device had this IP before (DHCP re-use): clear it there
             for other in self.devices.values():
@@ -109,6 +105,20 @@ class Store:
             if v not in (None, "") and k in dev:
                 dev[k] = v
         return dev
+
+    def rekey(self, dev: dict[str, Any]) -> None:
+        """Devices found by IP get the MAC as id as soon as we know it."""
+        m = dev["mac"]
+        if m and dev["id"] != m and m not in self.devices:
+            old = dev["id"]
+            self.devices.pop(old, None)
+            dev["id"] = m
+            self.devices[m] = dev
+            for p in self.pending:
+                if p["device"] == old:
+                    p["device"] = m
+            if old in self.telemetry:
+                self.telemetry[m] = self.telemetry.pop(old)
 
     # --- events ------------------------------------------------------------------
     def event(self, level: str, text: str, device: str = "") -> dict[str, Any]:

@@ -12,6 +12,10 @@ The app runs only through Home Assistant ingress. Its port is not reachable from
 
 ## Devices
 
+Devices are shown as cards (or as a table, switch at the top right). Click a device's name to open its own web UI in a new tab. The gear button opens the details. The tiles at the top count online devices, available updates and devices without a password; click a tile to filter.
+
+The **Web installer** button opens the official Tasmota web installer for flashing new devices over USB (needs Chrome or Edge on the computer the device is plugged into).
+
 The table shows name, IP, status, firmware (with the newest release when an update is available), Wi-Fi signal, up to three sensor readings, one button per relay or light output, the last backup and the password state. Click a name to open the device: details, mode, own password, live readings with a one-hour chart, console, rules and timers, backups for download, and the device's event log.
 
 **Modes** per device:
@@ -37,7 +41,7 @@ Be careful with MQTT settings: a wrong broker or topic disconnects the device fr
 
 Every day at **Backup time**, the app downloads each online device's configuration (`/dl`, the same file as *Backup configuration* in Tasmota's web UI) into **Backup folder**/`<device name>/`. It keeps **Backups to keep** files per device. A backup is also made right before every firmware update and can be started by hand.
 
-To keep backups on a NAS, add a network storage in **Settings → System → Storage** with usage *Share*, and set the backup folder to `/share/<name of the storage>/tasmota`.
+To keep backups on a NAS, add a network storage in **Settings → System → Storage** with usage *Share* (or *Media*), then pick it in the app's **Settings → Backup folder → Browse**. It appears as `/share/<name>` (or `/media/<name>`).
 
 To restore, use *Restore configuration* in the device's own web UI with the downloaded `.dmp` file.
 
@@ -72,6 +76,10 @@ With **Home Assistant entities** on, the app creates through MQTT discovery, att
 - `button.*_back_up_config`
 
 and one **Tasmota Fleet** device with *Devices online*, *Updates available*, *Back up all devices* and *Scan network*. Use them in automations and dashboards.
+
+## Settings
+
+The **Settings** tab of the app holds the everyday settings: backup folder (with a folder picker for `/share` and `/media`), backup time and count, update days, time window, minimum release age, stop switch, web password and scan networks. Values saved there win over the same options in the app's **Configuration** tab.
 
 ## Options
 

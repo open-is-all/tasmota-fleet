@@ -37,12 +37,19 @@ class Options:
     log_level: str = "info"
 
     @classmethod
-    def load(cls, path: Path | None = None) -> "Options":
+    def load(cls, path: Path | None = None, overrides: Path | None = None) -> "Options":
         path = path or DATA_DIR / "options.json"
         raw = {}
         if path.exists():
             raw = json.loads(path.read_text() or "{}")
         known = {k: v for k, v in raw.items() if k in cls.__dataclass_fields__ and v is not None}
+        ov = overrides if overrides is not None else DATA_DIR / "settings.json"
+        if ov.exists():
+            try:
+                extra = json.loads(ov.read_text() or "{}")
+            except json.JSONDecodeError:
+                extra = {}
+            known.update({k: v for k, v in extra.items() if k in EDITABLE})
         opts = cls(**known)
         opts.ota_days = [d for d in opts.ota_days if d in WEEKDAYS]
         opts.discovery_prefix = opts.discovery_prefix or "homeassistant"
@@ -69,3 +76,54 @@ def password_problem(pw: str) -> str | None:
     if len(pw) < 4:
         return "web_password is shorter than 4 characters"
     return None
+
+
+# Options that can also be changed in the app's own settings page (stored in /data/settings.json,
+# they win over the values from the app configuration tab).
+EDITABLE = {
+    "web_password": str, "enforce_password": bool, "scan_networks": list, "poll_interval_min": int,
+    "backup_enabled": bool, "backup_dir": str, "backup_time": str, "backup_keep": int,
+    "ota_auto": bool, "ota_min_age_h": int, "ota_days": list, "ota_window_start": str,
+    "ota_window_end": str, "ota_stop_entity": str, "notify_offline_h": int,
+}
+LIMITS = {"poll_interval_min": (1, 60), "backup_keep": (1, 100), "ota_min_age_h": (0, 720),
+          "notify_offline_h": (0, 720)}
+
+
+def validate_settings(data: dict) -> dict:
+    """Check user-edited settings; returns the cleaned dict or raises ValueError."""
+    import ipaddress
+    out: dict = {}
+    for k, v in data.items():
+        if k not in EDITABLE:
+            continue
+        typ = EDITABLE[k]
+        if typ is bool:
+            v = bool(v)
+        elif typ is int:
+            v = int(v)
+            lo, hi = LIMITS[k]
+            if not lo <= v <= hi:
+                raise ValueError(f"{k}: {lo}-{hi}")
+        elif typ is list:
+            v = [str(x).strip() for x in (v or []) if str(x).strip()]
+        else:
+            v = str(v).strip()
+        if k in ("backup_time", "ota_window_start", "ota_window_end"):
+            parse_hhmm(v)
+        if k == "ota_days" and any(d not in WEEKDAYS for d in v):
+            raise ValueError("ota_days")
+        if k == "scan_networks":
+            for n in v:
+                ipaddress.ip_network(n, strict=False)
+        if k == "backup_dir":
+            norm = str(Path(v))
+            if not (norm.startswith("/share/") or norm.startswith("/media/")) or ".." in Path(v).parts:
+                raise ValueError("backup_dir must be below /share or /media")
+            v = norm
+        if k == "web_password":
+            problem = password_problem(v)
+            if problem:
+                raise ValueError(problem)
+        out[k] = v
+    return out

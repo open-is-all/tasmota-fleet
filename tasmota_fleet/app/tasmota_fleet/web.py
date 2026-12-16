@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import json
 import logging
 import os
 import re
@@ -14,6 +15,7 @@ from typing import Any
 from aiohttp import web
 
 from . import __version__
+from .config import EDITABLE, validate_settings
 from .fleet import Fleet
 from .store import FLAGS
 from .tasmota import TasmotaError
@@ -271,6 +273,52 @@ def create_app(fleet: Fleet, bridge=None) -> web.Application:
             raise web.HTTPConflict(text="batch already running")
         _bg(fleet.run_pending())
         return web.json_response({"started": True})
+
+    @r.get("/api/settings")
+    async def get_settings(request):
+        o = fleet.o
+        values = {k: getattr(o, k) for k in EDITABLE if k != "web_password"}
+        values["password_set"] = bool(o.web_password)
+        values["known_networks"] = fleet.known_networks()
+        return web.json_response(values)
+
+    @r.put("/api/settings")
+    async def put_settings(request):
+        data = await body(request)
+        if data.get("web_password") in (None, ""):
+            data.pop("web_password", None)  # empty field = keep the current password
+        try:
+            clean = validate_settings(data)
+        except (ValueError, TypeError) as exc:
+            raise web.HTTPBadRequest(text=f"invalid setting: {exc}")
+        path = store.dir / "settings.json"
+        try:
+            saved = json.loads(path.read_text()) if path.exists() else {}
+        except ValueError:
+            saved = {}
+        saved.update(clean)
+        path.write_text(json.dumps(saved, indent=1))
+        for k, v in clean.items():
+            setattr(fleet.o, k, v)
+        fleet.log("info", "settings changed: " + ", ".join(sorted(k for k in clean if k != "web_password"))
+                  + (" (web password)" if "web_password" in clean else ""))
+        return web.json_response({"ok": True})
+
+    @r.get("/api/folders")
+    async def folders(request):
+        """Sub folders below /share and /media, for picking the backup target."""
+        base = request.query.get("path", "")
+        roots = [Path(p) for p in os.environ.get("TF_FOLDER_ROOTS", "/share:/media").split(":")]
+        if not base:
+            return web.json_response({"path": "", "folders": [str(r) for r in roots if r.is_dir()]})
+        p = Path(base)
+        if ".." in p.parts or not any(p == r or r in p.parents for r in roots):
+            raise web.HTTPBadRequest(text="outside /share and /media")
+        try:
+            subs = sorted(str(c) for c in p.iterdir() if c.is_dir() and not c.name.startswith("."))
+        except OSError:
+            subs = []
+        return web.json_response({"path": str(p), "folders": subs})
 
     @r.get("/api/suggestions")
     async def suggestions(request):

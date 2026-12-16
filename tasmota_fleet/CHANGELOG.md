@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- New look: dark design in the app colours, overview tiles (online, updates, without password, last backup, release), device cards with switches, readings and badges; table view still available
+- Click a device name to open its own web UI; details and settings behind the gear button
+- Button to the Tasmota web installer
+- Settings page in the app: backup folder with folder picker (/share and /media, so NAS storage from Settings → System → Storage works), backup time and count, update days, window, minimum age, stop switch, web password, scan networks, poll interval, offline notification
+- `media` folder mapped, for network storage with usage *Media*
+- Scan without configured networks now scans the /24 networks of the known devices
+- Fix: the first nightly backup ran before any device was known and then skipped the day
+- Fix: devices found by scan now get their MAC as id, like MQTT-discovered ones
+
 ## 0.1.1
 
 - New icon and logo for the app store and the sidebar UI
