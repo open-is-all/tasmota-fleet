@@ -36,7 +36,10 @@ async def main() -> None:
         opts.enforce_password = False
 
     store = Store(DATA_DIR)
-    async with aiohttp.ClientSession() as session:
+    # Own User-Agent: the default "Python/x aiohttp/y" trips IDS scanner signatures
+    # (e.g. UniFi IDS "Scanning Activity") on every poll of the Tasmota devices.
+    headers = {"User-Agent": f"TasmotaFleet/{__version__}"}
+    async with aiohttp.ClientSession(headers=headers) as session:
         ha = HomeAssistant(session)
         fleet = Fleet(opts, store, session, ha)
 

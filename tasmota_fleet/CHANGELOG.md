@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The app now sends its own User-Agent (`TasmotaFleet/<version>`) to the devices. The default `Python aiohttp` User-Agent made IDS/IPS systems such as UniFi report every poll as "Scanning Activity"
+
 ## 0.2.0
 
 - New look: dark design in the app colours, overview tiles (online, updates, without password, last backup, release), device cards with switches, readings and badges; table view still available

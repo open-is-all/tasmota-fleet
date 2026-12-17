@@ -81,6 +81,10 @@ and one **Tasmota Fleet** device with *Devices online*, *Updates available*, *Ba
 
 The **Settings** tab of the app holds the everyday settings: backup folder (with a folder picker for `/share` and `/media`), backup time and count, update days, time window, minimum release age, stop switch, web password and scan networks. Values saved there win over the same options in the app's **Configuration** tab.
 
+## Firewalls and IDS/IPS
+
+The app polls every device over plain HTTP on port 80 (`/cm`). It identifies itself with the User-Agent `TasmotaFleet/<version>`. If your IDS/IPS (for example UniFi CyberSecure) still flags these polls, allow or suppress them for the Home Assistant host as the source and your IoT network as the destination.
+
 ## Options
 
 All options are explained in the **Configuration** tab. MQTT is found automatically when you use the Mosquitto app; fill in the MQTT options only for another broker.
