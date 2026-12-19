@@ -23,6 +23,7 @@ from .versions import (Release, auto_update_reason, in_window, is_older, parse_v
 
 _LOG = logging.getLogger(__name__)
 ADMIN = "admin"  # Tasmota's web user name is fixed
+BACKUP_SPACING_S = 20  # seconds between config downloads in a backup run
 RELEASE_API = "https://api.github.com/repos/arendst/Tasmota/releases/latest"
 RESTART_CMDS = {
     "module", "template", "gpio", "mqtthost", "mqttport", "mqttuser", "mqttpassword",
@@ -306,9 +307,15 @@ class Fleet:
 
     async def backup_all(self) -> tuple[int, int]:
         ok = bad = 0
+        first = True
         for dev in list(self.store.devices.values()):
             if not dev["online"] or dev["id"] in self.busy:
                 continue
+            if not first:
+                # /dl needs HTTP Basic auth; spacing the downloads keeps IDS/IPS
+                # brute-force rules (several Basic logins per minute) quiet.
+                await asyncio.sleep(BACKUP_SPACING_S)
+            first = False
             self.busy[dev["id"]] = "backup"
             try:
                 if await self.backup(dev):

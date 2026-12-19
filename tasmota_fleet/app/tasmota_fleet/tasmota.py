@@ -29,12 +29,13 @@ class TasmotaClient:
     async def cmd(self, ip: str, command: str, user: str = "", password: str = "") -> dict:
         """Run a command via /cm. Raises AuthRequired if the device wants a password."""
         params = {"cmnd": command}
-        headers = {}
         if password:
+            # Credentials only as /cm parameters, never as an "Authorization: Basic admin:..."
+            # header: that header sent to many devices in a row matches the IDS rule
+            # "ET SCAN Tomcat Auth Brute Force attempt (admin)" (sid 2008453).
             params.update(user=user or "admin", password=password)
-            headers = basic_auth(user, password)
         try:
-            async with self._s.get(f"http://{ip}/cm", params=params, headers=headers,
+            async with self._s.get(f"http://{ip}/cm", params=params,
                                    timeout=self._timeout) as r:
                 text = await r.text(errors="replace")
                 if r.status == 401:

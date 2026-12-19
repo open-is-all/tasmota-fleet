@@ -83,7 +83,7 @@ The **Settings** tab of the app holds the everyday settings: backup folder (with
 
 ## Firewalls and IDS/IPS
 
-The app polls every device over plain HTTP on port 80 (`/cm`). It identifies itself with the User-Agent `TasmotaFleet/<version>`. If your IDS/IPS (for example UniFi CyberSecure) still flags these polls, allow or suppress them for the Home Assistant host as the source and your IoT network as the destination.
+The app polls every device over plain HTTP on port 80 (`/cm`) and identifies itself with the User-Agent `TasmotaFleet/<version>`. The web password is sent as `/cm` parameters, not as an HTTP Basic login, so polls do not look like a password brute-force attempt. Only the nightly backup (`/dl`) uses a Basic login, with 20 seconds between devices. If your IDS/IPS still flags the app, suppress the rule for the Home Assistant host as the source only.
 
 ## Options
 

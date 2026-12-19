@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Fix: commands send the web password only as `/cm` parameters, no longer also as an HTTP Basic `admin` login. The Basic login, repeated for every device at each poll, made IDS/IPS systems (e.g. UniFi, rule "ET SCAN Tomcat Auth Brute Force attempt (admin)", sid 2008453) report a brute-force scan
+- Nightly backups wait 20 seconds between devices, because the config download still needs a Basic login
+
 ## 0.2.1
 
 - The app now sends its own User-Agent (`TasmotaFleet/<version>`) to the devices. The default `Python aiohttp` User-Agent made IDS/IPS systems such as UniFi report every poll as "Scanning Activity"
